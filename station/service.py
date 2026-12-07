@@ -6,6 +6,7 @@ from http.server import ThreadingHTTPServer
 from station.delivery import deliver
 from station.gateway import ApiError, create_json_handler, text_field
 from station.intake import HandoffIdentity, list_executable_items, load, read_handoff_order, register_handoff_order
+from station.merge import register_merge
 from station.receipts import list_visit_receipts
 from station.release import read_release_result, release_item
 from station.store import initialize_station_db, open_station_db
@@ -31,6 +32,8 @@ def create_station_handler(path, station, after_operation=None):
                 return list_executable_items(db, text_field(body, 'visit'), order)
             if route == '/receipts':
                 return [asdict(row) for row in list_visit_receipts(db, text_field(body, 'visit'))]
+            if route == '/register_merge':
+                return register_merge(db, station, body)
             identity = _identity(body)
             if route == '/release_item':
                 return asdict(release_item(db, station, identity))
@@ -44,6 +47,7 @@ def create_station_handler(path, station, after_operation=None):
     routes = {
         '/load', '/deliver', '/executables', '/receipts', '/release_item',
         '/read_release_result', '/register_handoff_order', '/read_handoff_order',
+        '/register_merge',
     }
     return create_json_handler(routes, dispatch, after_operation)
 

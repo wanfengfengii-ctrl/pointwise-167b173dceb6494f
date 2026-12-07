@@ -5,9 +5,11 @@ from dataclasses import asdict
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from completion.archive import RECORD_SCHEMA, read_visit
+from completion.archive import RECORD_SCHEMA, read_record_document
 from completion.evidence import index_receipts, station_receipts
 from completion.issue import close_visit
+from merge.service import handle_merge
+from merge.store import MERGE_SCHEMA
 from program.catalog import ITEM_SCHEMA, list_items
 from program.revisions import EDITION_SCHEMA, get_edition, register_edition
 from program.seed import SEED_SCHEMA, initialize_program, parse_edition
@@ -25,6 +27,7 @@ from visit.work_orders import ORDER_SCHEMA, get_initial_order
 COORDINATOR_SCHEMA = (
     EDITION_SCHEMA, ITEM_SCHEMA, CAPABILITY_SCHEMA, SEED_SCHEMA, VISIT_SCHEMA,
     PLACEMENT_SCHEMA, ORDER_SCHEMA, MOVE_SCHEMA, MOVE_ITEM_SCHEMA, RECORD_SCHEMA,
+    MERGE_SCHEMA,
 )
 
 
@@ -84,7 +87,9 @@ def create_visit_handler(path, gateway):
             if route == '/assign':
                 return {'orders': [asdict(order) for order in assign(db, body, gateway.stations)]}
             if route == '/read_visit':
-                return asdict(read_visit(db, text_field(body, 'number')))
+                return read_record_document(db, text_field(body, 'number'))
+            if route == '/merge_members':
+                return handle_merge(db, gateway, body)
             visit = text_field(body, 'visit')
             if route == '/initial_order':
                 return asdict(get_initial_order(db, visit, text_field(body, 'order')))
@@ -103,6 +108,7 @@ def create_visit_handler(path, gateway):
     routes = {
         '/edition', '/register_edition', '/assign', '/initial_order', '/load',
         '/progress', '/move', '/move_status', '/close_visit', '/read_visit',
+        '/merge_members',
     }
     return create_json_handler(routes, dispatch)
 

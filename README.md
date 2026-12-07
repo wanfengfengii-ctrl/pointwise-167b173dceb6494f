@@ -33,13 +33,16 @@ python3 -B -m visit.service --db data/coordinator.sqlite --seed examples/teachin
 | `/move_status` | `visit`、`number` | 按原申请核回待核项目，返回相同结构。 |
 | `/close_visit` | `visit`、`number` | `incomplete` 附具名 `missing`，或 `issued` 附固定 `record`。 |
 | `/read_visit` | `number` | 读取已签成的固定档案。 |
+| `/merge_members` | `visit`、`number`、`primary`、`duplicate`、`keeper` | 合并同团同一人的两条报名；待核返回 202 `{"state":"pending"}`，成功返回 `state:"merged"` 与五个请求字段。契约见 `MERGE_MEMBERS.md`。 |
 
 `targets` 和工作单的 `items` 采用 `[成员, 项目]` 对。目标顺序变化及重复目标按同一集合比较。每项至多登记一笔转站，接办单包含该次核准的一项，接力转站超出本版范围。转站结果 `retained` 附旧站原执，`received` 附接站单号，`pending` 等下一次按号核回。接站登记的回应丢失时，协调端先显示待核，原号查回持久登记后发出接办引用。已确认的其他项可以继续办理。
+
+同团同一人的两条报名可用 `POST /merge_members` 合并：每个未封册团次限一次，两条报名恰有一个共同项目且其原单分处两站，`keeper` 取两站之一。协调端查实两站首办情况后把合并事实登记到相关站；合并成功后共同项目在指定站凭任一旧纸单合计只办一次，原执照记实际站点与所用纸单，待核或成功后共同项目的新转站一律 409。待核时合并重投与 `/close_visit` 均返回 202 且不出档，独有项目照常办理。合并档案以主报名承接项目并集，`items` 元素用 `credited` 与 `other_receipts` 保留全部真实原执；完整规则与样例见 `MERGE_MEMBERS.md`。
 
 ## 站端 JSON API
 
 站务员向具体站地址提交 `/deliver`，正文含 `station`、`visit`、`order`、`member`、`project`、`number`。例如东站已收单后可提交 `{"station":"east","visit":"T01","order":"W01","member":"甲","project":"touch","number":"E01"}`。西站使用转站返回的接办单号。在本站办理号同参时返回原执，异参拒绝，新号需要首次办理资格。实做以站内首次实绩提交为准。
 
-站端 `/executables` 可按 `visit` 查询具名可办项，可加 `order` 过滤。`/receipts` 按 `visit` 查询本站实际原执。站端的全单 `/load` 和交割、接办登记及其查回路径供协调服务调用。运行配置面向可信本地服务及站务员，协调服务负责从正式原单和已核交割事实派单。
+站端 `/executables` 可按 `visit` 查询具名可办项，可加 `order` 过滤。`/receipts` 按 `visit` 查询本站实际原执。站端的全单 `/load` 和交割、接办登记及其查回路径供协调服务调用；合并事实经 `/register_merge` 登记到共同项目的两站，使指定站在与协调端断联时仍能凭任一旧纸单办理唯一一次共同首办。运行配置面向可信本地服务及站务员，协调服务负责从正式原单和已核交割事实派单。
 
 不适配、错站及超出原单的转站目标为 422，资格或办理号冲突为 409，未知对象为 404，输入格式错误为 400。站点通讯或存储故障可使结果未知，原号可用于重试。结程遇到不可读取的实绩来源时返回运行故障，缺项表示成功读取实绩后仍有必做项未覆盖。重复读取同一原执只计一次，同一具名项目的冲突原执阻止签成。结程明细按原编排顺序固定，同一团次再次结程返回原领取号。

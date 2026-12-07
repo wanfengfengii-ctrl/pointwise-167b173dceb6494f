@@ -4,7 +4,12 @@ import unittest
 
 
 def main():
-    suite = unittest.defaultTestLoader.discover('tests', top_level_dir='.')
+    loader = unittest.defaultTestLoader
+    suite = loader.discover('tests', top_level_dir='.')
+    # The root-level merge scenario is the contract exercise for
+    # POST /merge_members and its station/archive behaviour.
+    merge_suite = loader.loadTestsFromName('merge_scenario')
+    suite.addTests(merge_suite)
     if suite.countTestCases():
         result = unittest.TextTestRunner(verbosity=2).run(suite)
     else:

@@ -18,6 +18,15 @@ class ApiError(Exception):
         return {'error': self.code, **self.details}
 
 
+class HttpReply(Exception):
+    """A dispatch result that must be sent with a non-200 status and a raw body."""
+
+    def __init__(self, status, document):
+        super().__init__(str(document))
+        self.status = status
+        self.document = document
+
+
 class StationReplyUnknown(Exception):
     pass
 
@@ -88,6 +97,9 @@ class StationGateway:
     def read_handoff_order(self, identity):
         return self._post(identity.destination, '/read_handoff_order', asdict(identity))
 
+    def register_merge(self, station, document):
+        return self._post(station, '/register_merge', document)
+
 
 def create_json_handler(routes, dispatch, after_operation=None):
     class JsonHandler(BaseHTTPRequestHandler):
@@ -123,6 +135,9 @@ def create_json_handler(routes, dispatch, after_operation=None):
                 result = dispatch(self.path, body)
             except ApiError as error:
                 self._reply(error.status, error.document())
+                return
+            except HttpReply as reply:
+                self._reply(reply.status, reply.document)
                 return
             except StationReplyUnknown:
                 self._reply(503, {'error': 'station_reply_unknown'})

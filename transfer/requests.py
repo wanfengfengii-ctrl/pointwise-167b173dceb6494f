@@ -1,6 +1,7 @@
 import json
 from dataclasses import dataclass
 
+from merge.store import merge_blocks_target
 from station.gateway import ApiError, array_field, text_field
 from station.store import write_transaction
 from transfer.handover import advance_handover
@@ -89,4 +90,7 @@ def move(db, gateway, body):
     )
     targets = tuple(sorted({parse_item_key(key) for key in array_field(body, 'targets')}))
     request = MoveRequest(visit, number, origin_order, destination, targets)
+    for member, project in request.targets:
+        if merge_blocks_target(db, visit, member, project) is not None:
+            raise ApiError(409, 'merge_blocks_move', visit=visit, member=member, project=project)
     return advance_handover(db, gateway, _register(db, request, gateway.stations))

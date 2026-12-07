@@ -34,6 +34,26 @@ STATION_SCHEMA = (
         fact TEXT NOT NULL,
         PRIMARY KEY (visit, number, member, project)
     )''',
+    '''CREATE TABLE IF NOT EXISTS member_merges (
+        visit TEXT NOT NULL,
+        number TEXT NOT NULL,
+        primary_member TEXT NOT NULL,
+        duplicate_member TEXT NOT NULL,
+        project TEXT NOT NULL,
+        keeper TEXT NOT NULL,
+        document TEXT NOT NULL,
+        PRIMARY KEY (visit, number)
+    )''',
+    '''CREATE TABLE IF NOT EXISTS merge_common_claims (
+        visit TEXT NOT NULL,
+        project TEXT NOT NULL,
+        merge_number TEXT NOT NULL,
+        delivery_number TEXT NOT NULL,
+        member TEXT NOT NULL,
+        order_id TEXT NOT NULL,
+        station TEXT NOT NULL,
+        PRIMARY KEY (visit, project)
+    )''',
 )
 
 
