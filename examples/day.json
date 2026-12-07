@@ -1,0 +1,18 @@
+{
+  "assignment": {
+    "visit": "T01",
+    "edition": "R1",
+    "placements": [
+      {"member": "甲", "project": "touch", "station": "east"},
+      {"member": "甲", "project": "oral", "station": "east"},
+      {"member": "乙", "project": "touch", "station": "east"},
+      {"member": "乙", "project": "oral", "station": "east"}
+    ]
+  },
+  "initial_delivery": {"number": "E01", "member": "甲", "project": "touch"},
+  "transfer": {"number": "M01", "destination": "west", "targets": [["甲", "oral"], ["乙", "touch"]]},
+  "receiver_numbers": {"oral": "W01", "touch": "W02"},
+  "late_number": "E02",
+  "supplement_number": "E03",
+  "completion_number": "C01"
+}

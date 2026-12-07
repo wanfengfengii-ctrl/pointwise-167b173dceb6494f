@@ -1,0 +1,12 @@
+{
+  "edition": "R1",
+  "items": [
+    {"project": "touch", "form": "touch"},
+    {"project": "oral", "form": "oral"}
+  ],
+  "stations": [
+    {"station": "east", "forms": ["touch", "oral"]},
+    {"station": "west", "forms": ["touch", "oral"]},
+    {"station": "hall", "forms": ["oral"]}
+  ]
+}
